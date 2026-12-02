@@ -1821,6 +1821,19 @@ function fermerCamera() {
   barre.style.width = "0%";
 
 }
+  async function changerCamera() {
+
+  if (!cameraActive || chargement) return;
+
+  cameraFacingMode =
+
+    cameraFacingMode === "user" ? "environment" : "user";
+
+  arreterFlux();
+
+  await ouvrirCamera();
+
+}
 
 // BOUTONS
 
