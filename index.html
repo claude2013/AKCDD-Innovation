@@ -1530,39 +1530,107 @@ boutonEnregistrer.addEventListener("click", () => {
 
 // COMPARAISON DES SEQUENCES
 
+// COMPARAISON DES SEQUENCES AVEC DTW
+
 function distanceSequence(a, b) {
 
-  if (
+  if (!Array.isArray(a) || !Array.isArray(b) ||
 
-    !a ||
-
-    !b ||
-
-    a.length !== b.length
-
-  ) {
+      a.length === 0 || b.length === 0) {
 
     return Infinity;
 
   }
 
-  let somme = 0;
+  const n = a.length;
 
-  let nombre = 0;
+  const m = b.length;
 
-  for (let i = 0; i < a.length; i++) {
+  const cout = Array.from(
 
-    for (let j = 0; j < a[i].length; j++) {
+    { length: n + 1 },
 
-      somme += Math.abs(a[i][j] - b[i][j]);
+    () => Array(m + 1).fill(Infinity)
 
-      nombre++;
+  );
+
+  const longueur = Array.from(
+
+    { length: n + 1 },
+
+    () => Array(m + 1).fill(0)
+
+  );
+
+  cout[0][0] = 0;
+
+  for (let i = 1; i <= n; i++) {
+
+    for (let j = 1; j <= m; j++) {
+
+      if (!Array.isArray(a[i - 1]) ||
+
+          !Array.isArray(b[j - 1]) ||
+
+          a[i - 1].length !== b[j - 1].length ||
+
+          a[i - 1].length === 0) {
+
+        return Infinity;
+
+      }
+
+      let somme = 0;
+
+      for (let k = 0; k < a[i - 1].length; k++) {
+
+        somme += Math.abs(
+
+          a[i - 1][k] - b[j - 1][k]
+
+        );
+
+      }
+
+      const distanceLocale =
+
+        somme / a[i - 1].length;
+
+      const choix = [
+
+        { cout: cout[i - 1][j], longueur: longueur[i - 1][j] },
+
+        { cout: cout[i][j - 1], longueur: longueur[i][j - 1] },
+
+        { cout: cout[i - 1][j - 1], longueur: longueur[i - 1][j - 1] }
+
+      ];
+
+      let meilleur = choix[0];
+
+      for (const candidat of choix) {
+
+        if (candidat.cout < meilleur.cout) {
+
+          meilleur = candidat;
+
+        }
+
+      }
+
+      cout[i][j] = meilleur.cout + distanceLocale;
+
+      longueur[i][j] = meilleur.longueur + 1;
 
     }
 
   }
 
-  return nombre ? somme / nombre : Infinity;
+  return longueur[n][m] > 0
+
+    ? cout[n][m] / longueur[n][m]
+
+    : Infinity;
 
 }
 
