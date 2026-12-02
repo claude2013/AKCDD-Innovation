@@ -1258,34 +1258,55 @@ function boucleCamera() {
 
           : " — visage non détecté.");
 
-      if (maintenant - dernierTempsCapture >= INTERVALLE_CAPTURE) {
+      if (nombreMains > 0) {
 
-        dernierTempsCapture = maintenant;
+  if (maintenant - dernierTempsCapture >= INTERVALLE_CAPTURE) {
 
-        const caracteristiques =
+    dernierTempsCapture = maintenant;
 
-          extraireCaracteristiques(
+    const caracteristiques =
 
-            resultatMains,
+      extraireCaracteristiques(
 
-            resultatVisage
+        resultatMains,
 
-          );
+        resultatVisage
 
-        if (modeEntrainement) {
+      );
 
-          enregistrerImage(caracteristiques);
+    if (modeEntrainement) {
 
-        }
+      enregistrerImage(caracteristiques);
 
-        if (modeReconnaissance) {
+    }
 
-          reconnaitreImage(caracteristiques);
+    if (modeReconnaissance) {
 
-        }
+      reconnaitreImage(caracteristiques);
 
-      }
+    }
 
+  }
+
+} else {
+
+  if (modeEntrainement) {
+
+    statutEntrainement.textContent =
+
+      "Place au moins une main dans le cadre.";
+
+  }
+
+  if (modeReconnaissance) {
+
+    statutReconnaissance.textContent =
+
+      "Place au moins une main dans le cadre.";
+
+  }
+
+}
     }
 
   } catch (erreur) {
