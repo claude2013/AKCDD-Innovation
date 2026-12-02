@@ -1825,7 +1825,25 @@ function fermerCamera() {
 
     cameraFacingMode === "user" ? "environment" : "user";
 
-  arreterFlux();
+  cameraActive = false;
+
+  if (animation !== null) {
+
+    cancelAnimationFrame(animation);
+
+    animation = null;
+
+  }
+
+  if (fluxCamera) {
+
+    fluxCamera.getTracks().forEach(piste => piste.stop());
+
+    fluxCamera = null;
+
+  }
+
+  video.srcObject = null;
 
   await ouvrirCamera();
 
