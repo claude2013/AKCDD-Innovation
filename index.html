@@ -738,18 +738,91 @@ choixSignes.addEventListener("change", () => {
 
 });
 
-$("choix-interface").addEventListener("change", event => {
 
-  const langue = event.target.value;
+
+// TRADUCTION DE L'ACCUEIL
+
+const traductionsAccueil = {
+
+  fr: {
+
+    titre: "Bienvenue sur AKCDD",
+
+    texte: "Une application conçue pour faciliter la communication entre les personnes entendantes et les personnes qui utilisent les langues des signes."
+
+  },
+
+  en: {
+
+    titre: "Welcome to AKCDD",
+
+    texte: "An application designed to make communication easier between hearing people and people who use sign languages."
+
+  },
+
+  es: {
+
+    titre: "Bienvenido a AKCDD",
+
+    texte: "Una aplicación diseñada para facilitar la comunicación entre las personas oyentes y las personas que utilizan las lenguas de signos."
+
+  },
+
+  de: {
+
+    titre: "Willkommen bei AKCDD",
+
+    texte: "Eine Anwendung, die die Kommunikation zwischen hörenden Menschen und Menschen, die Gebärdensprachen verwenden, erleichtern soll."
+
+  },
+
+  ar: {
+
+    titre: "مرحبًا بكم في AKCDD",
+
+    texte: "تطبيق مصمم لتسهيل التواصل بين الأشخاص السامعين والأشخاص الذين يستخدمون لغات الإشارة."
+
+  },
+
+  zh: {
+
+    titre: "欢迎使用 AKCDD",
+
+    texte: "这是一款旨在帮助听力正常人士与使用手语的人士更方便沟通的应用程序。"
+
+  },
+
+  pt: {
+
+    titre: "Bem-vindo ao AKCDD",
+
+    texte: "Uma aplicação concebida para facilitar a comunicação entre pessoas ouvintes e pessoas que utilizam línguas gestuais."
+
+  }
+
+};
+
+function actualiserInterface(langue) {
+
+  const traduction = traductionsAccueil[langue] || traductionsAccueil.fr;
+
+  $("titre-bienvenue").textContent = traduction.titre;
+
+  $("texte-bienvenue").textContent = traduction.texte;
 
   document.documentElement.lang = langue;
 
-  document.body.dir =
+  document.body.dir = langue === "ar" ? "rtl" : "ltr";
 
-    langue === "ar" ? "rtl" : "ltr";
+}
+
+$("choix-interface").addEventListener("change", event => {
+
+  actualiserInterface(event.target.value);
 
 });
 
+actualiserInterface($("choix-interface").value);
 // CONNEXIONS DES DOIGTS
 
 const connexions = [
