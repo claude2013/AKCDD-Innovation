@@ -1650,6 +1650,10 @@ function distanceSequence(a, b) {
 
 // RECONNAISSANCE
 
+
+
+// RECONNAISSANCE AMÉLIORÉE
+
 function reconnaitreImage(caracteristiques) {
 
   derniereSequence.push(caracteristiques);
@@ -1674,13 +1678,49 @@ function reconnaitreImage(caracteristiques) {
 
   }
 
-  const disponibles = exemples.filter(
+  // Vérifier que suffisamment d'images contiennent des mains.
 
-    exemple => exemple.langue === langueActuelle()
+  const imagesAvecMains = derniereSequence.filter(frame =>
+
+    frame.slice(0, 126).some(valeur =>
+
+      Math.abs(valeur) > 0.0001
+
+    )
+
+  ).length;
+
+  if (imagesAvecMains < 4) {
+
+    signeCandidat = "";
+
+    repetitionsCandidat = 0;
+
+    statutReconnaissance.textContent =
+
+      "Mains insuffisamment détectées. Réessaie.";
+
+    return;
+
+  }
+
+  // Garder les exemples valides de la langue sélectionnée.
+
+  const disponibles = exemples.filter(exemple =>
+
+    exemple.langue === langueActuelle() &&
+
+    Array.isArray(exemple.sequence) &&
+
+    exemple.sequence.length === NOMBRE_IMAGES
 
   );
 
   if (disponibles.length === 0) {
+
+    signeCandidat = "";
+
+    repetitionsCandidat = 0;
 
     statutReconnaissance.textContent =
 
@@ -1690,9 +1730,9 @@ function reconnaitreImage(caracteristiques) {
 
   }
 
-  let meilleur = null;
+  // Comparer les mouvements.
 
-  let meilleureDistance = Infinity;
+  const distancesParSigne = {};
 
   for (const exemple of disponibles) {
 
@@ -1704,55 +1744,123 @@ function reconnaitreImage(caracteristiques) {
 
     );
 
-    if (distance < meilleureDistance) {
-
-      meilleureDistance = distance;
-
-      meilleur = exemple;
-
-    }
-
-  }
-
-  if (meilleur && meilleureDistance < 0.35) {
-
-    const maintenant = Date.now();
+    if (!Number.isFinite(distance)) continue;
 
     if (
 
-      meilleur.nom !== dernierSigneAffiche ||
+      distancesParSigne[exemple.nom] === undefined ||
 
-      maintenant - dernierTempsAffichage > 2500
+      distance < distancesParSigne[exemple.nom]
 
     ) {
 
-      zoneTraduction.textContent = meilleur.nom;
-
-      dernierSigneAffiche = meilleur.nom;
-
-      dernierTempsAffichage = maintenant;
+      distancesParSigne[exemple.nom] = distance;
 
     }
 
+  }
+
+  const classement = Object.entries(distancesParSigne)
+
+    .sort((a, b) => a[1] - b[1]);
+
+  if (classement.length === 0) {
+
+    signeCandidat = "";
+
+    repetitionsCandidat = 0;
+
     statutReconnaissance.textContent =
 
-      "Correspondance avec un signe appris. Distance : " +
+      "Impossible de comparer les mouvements.";
 
-      meilleureDistance.toFixed(3);
+    return;
+
+  }
+
+  const meilleurNom = classement[0][0];
+
+  const meilleureDistance = classement[0][1];
+
+  const deuxiemeDistance =
+
+    classement.length > 1
+
+      ? classement[1][1]
+
+      : Infinity;
+
+  derniereDistance = meilleureDistance;
+
+  // Refuser les résultats trop incertains.
+
+  const resultatAmbigu =
+
+    deuxiemeDistance - meilleureDistance < 0.015;
+
+  if (meilleureDistance >= 0.35 || resultatAmbigu) {
+
+    signeCandidat = "";
+
+    repetitionsCandidat = 0;
+
+    statutReconnaissance.textContent =
+
+      resultatAmbigu
+
+        ? "Mouvement incertain. Continue le signe."
+
+        : "Aucun signe suffisamment proche.";
+
+    return;
+
+  }
+
+  // Vérifier que le même signe revient plusieurs fois.
+
+  if (meilleurNom === signeCandidat) {
+
+    repetitionsCandidat++;
 
   } else {
 
-    zoneTraduction.textContent =
+    signeCandidat = meilleurNom;
 
-      "Signe non reconnu.";
-
-    statutReconnaissance.textContent =
-
-      "Aucun exemple suffisamment proche.";
-
-    dernierSigneAffiche = "";
+    repetitionsCandidat = 1;
 
   }
+
+  statutReconnaissance.textContent =
+
+    "Vérification du signe : " +
+
+    repetitionsCandidat + " / 2";
+
+  if (repetitionsCandidat < 2) return;
+
+  const maintenant = Date.now();
+
+  if (
+
+    meilleurNom !== dernierSigneAffiche ||
+
+    maintenant - dernierTempsAffichage > 2500
+
+  ) {
+
+    zoneTraduction.textContent = meilleurNom;
+
+    dernierSigneAffiche = meilleurNom;
+
+    dernierTempsAffichage = maintenant;
+
+  }
+
+  statutReconnaissance.textContent =
+
+    "Signe reconnu parmi les exemples appris. Distance : " +
+
+    meilleureDistance.toFixed(3);
 
 }
 
