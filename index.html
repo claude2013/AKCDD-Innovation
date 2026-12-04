@@ -1337,7 +1337,61 @@ function boucleCamera() {
 
           : " — visage non détecté.");
 
-      if (nombreMains > 0) {
+      
+
+// CAPTURE TEMPORELLE AMÉLIORÉE
+
+if (
+
+  (modeEntrainement || modeReconnaissance) &&
+
+  maintenant - dernierTempsCapture >= INTERVALLE_CAPTURE
+
+) {
+
+  dernierTempsCapture = maintenant;
+
+  const caracteristiques = extraireCaracteristiques(
+
+    resultatMains,
+
+    resultatVisage
+
+  );
+
+  if (modeEntrainement) {
+
+    enregistrerImage(caracteristiques);
+
+  }
+
+  if (modeReconnaissance) {
+
+    reconnaitreImage(caracteristiques);
+
+  }
+
+}
+
+if (nombreMains === 0) {
+
+  if (modeEntrainement) {
+
+    statutEntrainement.textContent =
+
+      "En attente des mains dans le cadre...";
+
+  }
+
+  if (modeReconnaissance) {
+
+    statutReconnaissance.textContent =
+
+      "En attente des mains...";
+
+  }
+
+}
 
   if (maintenant - dernierTempsCapture >= INTERVALLE_CAPTURE) {
 
