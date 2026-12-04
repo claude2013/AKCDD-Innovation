@@ -1393,53 +1393,7 @@ if (nombreMains === 0) {
 
 }
 
-  if (maintenant - dernierTempsCapture >= INTERVALLE_CAPTURE) {
-
-    dernierTempsCapture = maintenant;
-
-    const caracteristiques =
-
-      extraireCaracteristiques(
-
-        resultatMains,
-
-        resultatVisage
-
-      );
-
-    if (modeEntrainement) {
-
-      enregistrerImage(caracteristiques);
-
-    }
-
-    if (modeReconnaissance) {
-
-      reconnaitreImage(caracteristiques);
-
-    }
-
-  }
-
-} else {
-
-  if (modeEntrainement) {
-
-    statutEntrainement.textContent =
-
-      "Place au moins une main dans le cadre.";
-
-  }
-
-  if (modeReconnaissance) {
-
-    statutReconnaissance.textContent =
-
-      "Place au moins une main dans le cadre.";
-
-  }
-
-}
+  
     }
 
   } catch (erreur) {
