@@ -631,7 +631,13 @@ let dernierTempsDetection = -1;
 let dernierSigneAffiche = "";
 
 let dernierTempsAffichage = 0;
+// MÉMOIRE DE STABILITÉ DE RECONNAISSANCE
 
+let signeCandidat = "";
+
+let repetitionsCandidat = 0;
+
+let derniereDistance = Infinity;
 let exemples = chargerDonnees();
 
 const langues = {
